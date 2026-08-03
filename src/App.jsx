@@ -5,6 +5,7 @@ import ApartmentDetailPage from './pages/ApartmentDetailPage'
 import NotFoundPage from './pages/NotFoundPage'
 import OwnerPage from './pages/OwnerPage'
 import AdminPage from './pages/AdminPage'
+import LoginPage from './pages/LoginPage'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import { ApartmentProvider } from './context/ApartmentContext'
 import { AuthProvider } from './context/AuthContext'
@@ -21,6 +22,7 @@ export default function App() {
                 <Route index element={<HomePage />} />
                 <Route path="propietario" element={<OwnerPage />} />
                 <Route path="departamento/:slug" element={<ApartmentDetailPage />} />
+                <Route path="login" element={<LoginPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
               

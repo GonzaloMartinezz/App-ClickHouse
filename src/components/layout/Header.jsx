@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, Home, Search } from 'lucide-react'
+import { Menu, X, Home, Search, ChevronRight } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 
@@ -8,135 +8,156 @@ export default function Header() {
   const { isAuthenticated } = useAuth()
   const { settings } = useSettings()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
-  const isHome = location.pathname === '/'
+
+  // Detect scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-brand-border shadow-sm">
+    <header className={`sticky top-0 z-50 transition-all duration-300 ${
+      scrolled 
+        ? 'bg-white/90 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.04)]' 
+        : 'bg-white'
+    }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className={`flex items-center justify-between transition-all duration-300 ${scrolled ? 'h-16' : 'h-24'}`}>
 
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 bg-brand rounded-xl flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <Home size={18} color="white" strokeWidth={2.5} />
-            </div>
-            <span className="text-xl font-bold text-brand-dark tracking-tight">
-              {settings.siteName.split(/(?=[A-Z])/).map((part, i) => (
-                <span key={i} className={i === 1 ? "text-brand" : ""}>{part}</span>
-              ))}
-            </span>
-          </Link>
+          {/* Left: Logo */}
+          <div className="flex-1 flex justify-start">
+            <Link to="/" className="flex items-center gap-2 group">
+              <span className="text-2xl font-black text-brand-dark tracking-tighter">
+                {settings.siteName.split(/(?=[A-Z])/).map((part, i) => (
+                  <span key={i} className={i === 1 ? "text-brand" : ""}>{part}</span>
+                ))}
+                <span className="text-brand">.</span>
+              </span>
+            </Link>
+          </div>
 
-
-
-          {/* Nav desktop */}
-          <nav className="hidden md:flex items-center gap-1">
+          {/* Center: Nav desktop */}
+          <nav className="hidden md:flex flex-1 justify-center items-center gap-8">
             <Link
               to="/"
-              className="px-4 py-2 text-sm font-medium text-brand-mid hover:text-brand-dark hover:bg-brand-bg rounded-full transition-all"
+              className="text-[14px] font-bold text-brand-dark hover:text-brand transition-colors"
             >
               Inicio
             </Link>
             <Link
               to="/propietario"
-              className="px-4 py-2 text-sm font-medium text-brand-mid hover:text-brand-dark hover:bg-brand-bg rounded-full transition-all"
+              className="text-[14px] font-bold text-brand-gray hover:text-brand transition-colors"
             >
               El Dueño
             </Link>
+          </nav>
 
-            {/* Auth Button */}
+          {/* Right: Actions */}
+          <div className="hidden md:flex flex-1 justify-end items-center gap-4">
             {isAuthenticated ? (
               <Link
                 to="/admin"
-                className="px-4 py-2 text-sm font-bold text-brand hover:bg-brand/5 rounded-full transition-all"
+                className="text-[14px] font-bold text-brand-dark hover:text-brand transition-colors px-4"
               >
                 Panel Admin
               </Link>
             ) : (
-              <a
-                href="/#admin-login"
-                className="px-4 py-2 text-sm font-medium text-brand-mid hover:text-brand-dark hover:bg-brand-bg rounded-full transition-all"
+              <Link
+                to="/login"
+                className="text-[14px] font-bold text-brand-dark hover:text-brand transition-colors px-4"
               >
                 Log In
-              </a>
+              </Link>
             )}
 
-            <div className="w-px h-6 bg-brand-border mx-2" />
             <a
-              href={`https://wa.me/${settings.contactPhone}?text=Hola!%20Quiero%20publicar%20mi%20propiedad`}
+              href={`https://wa.me/${settings.contactPhone}?text=Hola!%20Quiero%20alquilar%20o%20vender%20mi%20propiedad`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2 bg-brand text-white text-sm font-semibold rounded-full hover:bg-brand-hover transition-colors shadow-sm hover:shadow-md"
+              className="px-6 py-2.5 bg-brand-dark text-white text-[14px] font-bold rounded-full hover:bg-black hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 active:scale-[0.98]"
             >
-              Publicar
+              Contactar
             </a>
-          </nav>
+          </div>
 
           {/* Hamburger mobile */}
-          <button
-            className="md:hidden p-2 rounded-full hover:bg-brand-bg transition-colors"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Menu"
-          >
-            {menuOpen ? <X size={22} className="text-brand-dark" /> : <Menu size={22} className="text-brand-dark" />}
-          </button>
+          <div className="md:hidden flex-1 flex justify-end">
+            <button
+              className="p-2 rounded-xl hover:bg-brand-bg transition-colors"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Menu"
+            >
+              {menuOpen ? <X size={26} className="text-brand-dark" /> : <Menu size={26} className="text-brand-dark" />}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Mobile menu */}
-      {menuOpen && (
-        <div className="md:hidden border-t border-brand-border bg-white px-4 py-4 flex flex-col gap-2">
+      <div className={`md:hidden overflow-hidden transition-all duration-500 ease-in-out ${menuOpen ? 'max-h-[500px] border-t border-brand-border/50 opacity-100 bg-white' : 'max-h-0 opacity-0 bg-transparent'}`}>
+        <div className="px-6 py-8 flex flex-col gap-6 shadow-[inset_0_4px_20px_rgba(0,0,0,0.02)]">
           <Link
             to="/"
             onClick={() => setMenuOpen(false)}
-            className="px-4 py-3 text-sm font-medium text-brand-dark hover:bg-brand-bg rounded-xl transition-colors"
+            className="text-lg font-bold text-brand-dark hover:text-brand transition-colors flex items-center justify-between"
           >
             Inicio
+            <ChevronRight size={20} className="text-brand-light" />
           </Link>
           <a
             href="/#featured"
             onClick={() => setMenuOpen(false)}
-            className="px-4 py-3 text-sm font-medium text-brand-dark hover:bg-brand-bg rounded-xl transition-colors"
+            className="text-lg font-bold text-brand-dark hover:text-brand transition-colors flex items-center justify-between"
           >
             Destacados
+            <ChevronRight size={20} className="text-brand-light" />
           </a>
           <Link
             to="/propietario"
             onClick={() => setMenuOpen(false)}
-            className="px-4 py-3 text-sm font-medium text-brand-dark hover:bg-brand-bg rounded-xl transition-colors"
+            className="text-lg font-bold text-brand-dark hover:text-brand transition-colors flex items-center justify-between"
           >
             El Dueño
+            <ChevronRight size={20} className="text-brand-light" />
           </Link>
+
+          <div className="h-px w-full bg-brand-border/60 my-2" />
 
           {isAuthenticated ? (
             <Link
               to="/admin"
               onClick={() => setMenuOpen(false)}
-              className="px-4 py-3 text-sm font-bold text-brand hover:bg-brand/5 rounded-xl transition-colors"
+              className="text-lg font-black text-brand flex items-center justify-between"
             >
               Panel Admin
+              <ChevronRight size={20} />
             </Link>
           ) : (
-            <a
-              href="/#admin-login"
+            <Link
+              to="/login"
               onClick={() => setMenuOpen(false)}
-              className="px-4 py-3 text-sm font-medium text-brand-dark hover:bg-brand-bg rounded-xl transition-colors"
+              className="text-lg font-bold text-brand-dark hover:text-brand transition-colors flex items-center justify-between"
             >
               Log In
-            </a>
+              <ChevronRight size={20} className="text-brand-light" />
+            </Link>
           )}
 
           <a
-            href={`https://wa.me/${settings.contactPhone}?text=Hola!%20Quiero%20publicar%20mi%20propiedad`}
+            href={`https://wa.me/${settings.contactPhone}?text=Hola!%20Quiero%20alquilar%20o%20vender%20mi%20propiedad`}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 px-4 py-3 bg-brand text-white text-sm font-semibold rounded-xl text-center hover:bg-brand-hover transition-colors"
+            className="mt-4 flex items-center justify-center gap-2 px-4 py-4 bg-brand-dark text-white text-lg font-bold rounded-full hover:bg-black transition-colors shadow-xl active:scale-[0.98]"
           >
-            Publicar mi propiedad
+            Contactar
           </a>
         </div>
-      )}
+      </div>
     </header>
   )
 }

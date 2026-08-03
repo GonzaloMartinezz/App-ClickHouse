@@ -1,15 +1,16 @@
+@import url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --color-brand: #FF385C;
-  --color-brand-hover: #E31C5F;
-  --color-brand-dark: #222222;
-  --color-brand-mid: #484848;
-  --color-brand-gray: #717171;
-  --color-brand-light: #B0B0B0;
-  --color-brand-border: #DDDDDD;
-  --color-brand-bg: #F7F7F7;
+  --font-sans: 'Alegreya', serif;
+  --color-brand: #5FB0C9;
+  --color-brand-hover: #3E6D9C;
+  --color-brand-dark: #2A2F63;
+  --color-brand-mid: #3E6D9C;
+  --color-brand-gray: #5d6778;
+  --color-brand-light: #A7E0DB;
+  --color-brand-border: #A7E0DB;
+  --color-brand-bg: #E3F6F5;
   --color-whatsapp: #25D366;
   --color-whatsapp-hover: #128C7E;
 }
@@ -18,8 +19,8 @@
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  color: #222222;
+  font-family: 'Alegreya', ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  color: var(--color-brand-dark);
   background: #ffffff;
   -webkit-font-smoothing: antialiased;
   margin: 0;
